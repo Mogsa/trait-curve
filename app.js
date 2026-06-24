@@ -144,7 +144,7 @@
   function persist() {
     var encoded = Core.encodeState(state);
     try { localStorage.setItem(STORAGE_KEY, encoded); } catch (e) {}
-    history.replaceState(null, "", "#d=" + encoded);
+    try { history.replaceState(null, "", "#d=" + encoded); } catch (e) {}
   }
 
   function commit(newState) { state = newState; persist(); render(); }
@@ -225,8 +225,9 @@
     var trait = svg.getAttribute("data-trait");
     var f = Core.fractionToPercentile(svgFractionFromEvent(svg, evt));
     state = Core.setRating(state, editing, trait, f);
-    persist();
-    // Update in place so the live SVG node (which holds pointer capture) survives the drag.
+    // Visual + in-memory only. Persistence happens once on drag-end (see wireDrag),
+    // not on every move — hammering history.replaceState/localStorage per frame
+    // freezes the drag on browsers that throttle replaceState.
     svg.innerHTML = svgInner(trait);
     var row = svg.closest(".row");
     if (row) { var r = row.querySelector(".readout"); if (r) r.innerHTML = readout(trait); }
@@ -242,6 +243,7 @@
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
+      persist(); // save once, when the gesture ends
     }
 
     document.getElementById("rows").addEventListener("pointerdown", function (e) {
