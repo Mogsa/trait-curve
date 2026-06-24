@@ -234,17 +234,29 @@
 
   function wireDrag() {
     var dragging = null;
+
+    function move(e) { if (dragging) applyRating(dragging, e); }
+    function end() {
+      if (!dragging) return;
+      dragging = null;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    }
+
     document.getElementById("rows").addEventListener("pointerdown", function (e) {
       var svg = e.target.closest("svg[data-trait]");
       if (!svg) return;
-      dragging = svg; svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      dragging = svg;
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      // Track the pointer on window so the drag follows it anywhere and never
+      // freezes if it strays off the curve strip or pointer capture drops.
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
       applyRating(svg, e);
     });
-    document.getElementById("rows").addEventListener("pointermove", function (e) {
-      if (dragging) applyRating(dragging, e);
-    });
-    document.getElementById("rows").addEventListener("pointerup", function () { dragging = null; });
-    document.getElementById("rows").addEventListener("pointercancel", function () { dragging = null; });
   }
 
   // ---- boot ----
