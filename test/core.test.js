@@ -7,3 +7,24 @@ test("module loads and exposes constants", () => {
   assert.ok(Array.isArray(Core.PALETTE));
   assert.strictEqual(Core.PALETTE.length, 6);
 });
+
+test("zToPercentile maps the standard reference points", () => {
+  assert.ok(Math.abs(Core.zToPercentile(0) - 50) < 0.001);
+  assert.ok(Math.abs(Core.zToPercentile(1) - 84.13) < 0.5);
+  assert.ok(Math.abs(Core.zToPercentile(-1) - 15.87) < 0.5);
+  assert.ok(Math.abs(Core.zToPercentile(2) - 97.72) < 0.5);
+});
+
+test("percentileToZ inverts zToPercentile", () => {
+  assert.ok(Math.abs(Core.percentileToZ(50) - 0) < 0.01);
+  assert.ok(Math.abs(Core.percentileToZ(Core.zToPercentile(1)) - 1) < 0.01);
+  assert.ok(Math.abs(Core.percentileToZ(Core.zToPercentile(-1.5)) + 1.5) < 0.01);
+});
+
+test("clampPercentile keeps values inside the drawn curve range", () => {
+  const max = Core.zToPercentile(Core.Z_RANGE);
+  const min = Core.zToPercentile(-Core.Z_RANGE);
+  assert.strictEqual(Core.clampPercentile(150), max);
+  assert.strictEqual(Core.clampPercentile(-5), min);
+  assert.strictEqual(Core.clampPercentile(50), 50);
+});
