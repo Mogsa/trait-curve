@@ -35,6 +35,12 @@
     return (lo + hi) / 2;
   }
 
+  function clamp01(f) { return f < 0 ? 0 : (f > 1 ? 1 : f); }
+  function fractionToZ(f) { return -Z_RANGE + clamp01(f) * 2 * Z_RANGE; }
+  function zToFraction(z) { return (z + Z_RANGE) / (2 * Z_RANGE); }
+  function fractionToPercentile(f) { return clampPercentile(zToPercentile(fractionToZ(f))); }
+  function percentileToFraction(p) { return zToFraction(percentileToZ(p)); }
+
   var TraitCore = {
     Z_RANGE: Z_RANGE,
     PALETTE: PALETTE,
@@ -42,6 +48,10 @@
     zToPercentile: zToPercentile,
     percentileToZ: percentileToZ,
     clampPercentile: clampPercentile,
+    fractionToZ: fractionToZ,
+    zToFraction: zToFraction,
+    fractionToPercentile: fractionToPercentile,
+    percentileToFraction: percentileToFraction,
   };
 
   if (typeof module !== "undefined" && module.exports) {

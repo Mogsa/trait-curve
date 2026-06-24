@@ -28,3 +28,16 @@ test("clampPercentile keeps values inside the drawn curve range", () => {
   assert.strictEqual(Core.clampPercentile(-5), min);
   assert.strictEqual(Core.clampPercentile(50), 50);
 });
+
+test("fraction maps across the curve range", () => {
+  assert.ok(Math.abs(Core.fractionToZ(0) + Core.Z_RANGE) < 1e-9);
+  assert.ok(Math.abs(Core.fractionToZ(1) - Core.Z_RANGE) < 1e-9);
+  assert.ok(Math.abs(Core.fractionToZ(0.5)) < 1e-9);
+  assert.ok(Math.abs(Core.zToFraction(0) - 0.5) < 1e-9);
+});
+
+test("fraction <-> percentile convenience functions agree", () => {
+  assert.ok(Math.abs(Core.fractionToPercentile(0.5) - 50) < 0.001);
+  const f = Core.percentileToFraction(84.13);
+  assert.ok(Math.abs(Core.fractionToPercentile(f) - 84.13) < 0.1);
+});
