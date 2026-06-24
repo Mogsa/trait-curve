@@ -166,15 +166,15 @@
       commit(r.state);
     });
 
-    document.getElementById("add-person-btn").addEventListener("click", function () {
-      var name = prompt("Your name (or your friend's):");
-      if (name == null) return;
-      var r = Core.addPerson(state, name);
+    document.getElementById("add-person-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("add-person-input");
+      var wasEmpty = state.people.length === 0;
+      var r = Core.addPerson(state, input.value);
       if (!r.ok) { toast(r.error); return; }
+      input.value = "";
       editing = r.state.people[r.state.people.length - 1].name;
-      if (state.people.length === 0) {
-        try { localStorage.setItem(IDENTITY_KEY, editing); } catch (e) {}
-      }
+      if (wasEmpty) { try { localStorage.setItem(IDENTITY_KEY, editing); } catch (e2) {} }
       commit(r.state);
     });
 

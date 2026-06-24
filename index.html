@@ -12,11 +12,14 @@
     <p class="tagline">Place yourself on the curve, then share with a friend.</p>
     <div class="controls">
       <div id="legend" class="legend"></div>
+      <form id="add-person-form" class="control-row">
+        <input id="add-person-input" type="text" placeholder="Add a person (your name, then your friend's)" autocomplete="off">
+        <button type="submit">Add person</button>
+      </form>
       <div class="control-row">
         <label class="editing">Editing:
           <select id="editing-select"></select>
         </label>
-        <button id="add-person-btn" type="button">+ Add person</button>
       </div>
       <form id="add-trait-form" class="control-row">
         <input id="add-trait-input" type="text" placeholder="Add a trait (e.g. Courage)" autocomplete="off">
