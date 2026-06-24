@@ -128,3 +128,16 @@ test("nextColor wraps around once the palette is exhausted", () => {
   }
   assert.strictEqual(Core.nextColor(s), Core.PALETTE[0]);
 });
+
+test("removePerson drops that person and leaves others and traits intact", () => {
+  let s = { v: 1, traits: ["A", "B"], people: [
+    { name: "M", color: "#ef4444", ratings: { "A": 50 } },
+    { name: "S", color: "#3b82f6", ratings: { "B": 80 } }
+  ]};
+  let s2 = Core.removePerson(s, "M");
+  assert.deepStrictEqual(s2.people.map(function (p) { return p.name; }), ["S"]);
+  assert.deepStrictEqual(s2.traits, ["A", "B"]);
+  assert.deepStrictEqual(s2.people[0].ratings, { "B": 80 });
+  // removing an unknown name is a no-op
+  assert.deepStrictEqual(Core.removePerson(s, "Nobody").people.length, 2);
+});

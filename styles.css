@@ -16,6 +16,11 @@ body {
 .legend { display: flex; gap: 12px; flex-wrap: wrap; }
 .legend .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink); }
 .legend .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.legend .chip .remove-person {
+  border: none; background: none; color: var(--muted); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 0 2px; margin-left: 2px;
+}
+.legend .chip .remove-person:hover { color: #ef4444; }
 .editing { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
 input, select, button { font: inherit; }
 input[type=text], select {

@@ -111,7 +111,8 @@
     var legend = document.getElementById("legend");
     legend.innerHTML = state.people.map(function (p) {
       return '<span class="chip"><span class="dot" style="background:' + escapeAttr(p.color) + '"></span>' +
-        escapeHtml(p.name) + "</span>";
+        escapeHtml(p.name) +
+        '<button class="remove-person" title="Remove person" data-remove-person="' + escapeAttr(p.name) + '">×</button></span>';
     }).join("");
   }
 
@@ -186,6 +187,15 @@
       var btn = e.target.closest("[data-remove]");
       if (!btn) return;
       commit(Core.removeTrait(state, btn.getAttribute("data-remove")));
+    });
+
+    document.getElementById("legend").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remove-person]");
+      if (!btn) return;
+      state = Core.removePerson(state, btn.getAttribute("data-remove-person"));
+      chooseEditing(); // re-pick the edited person if we just removed them
+      persist();
+      render();
     });
 
     document.getElementById("copy-link-btn").addEventListener("click", function () {

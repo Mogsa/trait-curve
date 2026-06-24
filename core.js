@@ -98,6 +98,12 @@
     return s;
   }
 
+  function removePerson(state, name) {
+    var s = clone(state);
+    s.people = s.people.filter(function (p) { return p.name !== name; });
+    return s;
+  }
+
   function addPerson(state, name) {
     var n = norm(name);
     if (!n) return { ok: false, error: "Name cannot be empty" };
@@ -140,6 +146,7 @@
     nextColor: nextColor,
     addTrait: addTrait,
     removeTrait: removeTrait,
+    removePerson: removePerson,
     addPerson: addPerson,
     setRating: setRating,
   };
