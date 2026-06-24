@@ -1,0 +1,9 @@
+{
+  "name": "trait-curve",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Place yourself on a per-trait bell curve and share with a friend.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
