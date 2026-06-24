@@ -34,6 +34,10 @@ Note: the data is **encoded, not encrypted** — anyone with the link can read i
 3. Live at `https://<username>.github.io/trait-curve/` within ~1 minute.
 4. Every push to `main` updates the live site.
 
+**When you change `core.js` or `app.js`,** bump the `?v=N` on their `<script>` tags in
+`index.html` (e.g. `?v=2` → `?v=3`). Browsers cache JS aggressively; the version bump
+forces everyone (you and your friend) to fetch the new code instead of a stale copy.
+
 ## Files
 
 - `index.html` — markup shell
