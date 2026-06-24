@@ -138,11 +138,115 @@
     renderRows();
   }
 
-  // expose for next tasks
+  // ---- Persistence + sync ----
+  function persist() {
+    var encoded = Core.encodeState(state);
+    try { localStorage.setItem(STORAGE_KEY, encoded); } catch (e) {}
+    history.replaceState(null, "", "#d=" + encoded);
+  }
+
+  function commit(newState) { state = newState; persist(); render(); }
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.hidden = true; }, 1800);
+  }
+
+  // ---- Controls ----
+  function wireControls() {
+    document.getElementById("add-trait-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = document.getElementById("add-trait-input");
+      var r = Core.addTrait(state, input.value);
+      if (!r.ok) { toast(r.error); return; }
+      input.value = "";
+      commit(r.state);
+    });
+
+    document.getElementById("add-person-btn").addEventListener("click", function () {
+      var name = prompt("Your name (or your friend's):");
+      if (name == null) return;
+      var r = Core.addPerson(state, name);
+      if (!r.ok) { toast(r.error); return; }
+      editing = r.state.people[r.state.people.length - 1].name;
+      if (state.people.length === 0) {
+        try { localStorage.setItem(IDENTITY_KEY, editing); } catch (e) {}
+      }
+      commit(r.state);
+    });
+
+    document.getElementById("editing-select").addEventListener("change", function (e) {
+      editing = e.target.value || null;
+    });
+
+    document.getElementById("rows").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remove]");
+      if (!btn) return;
+      commit(Core.removeTrait(state, btn.getAttribute("data-remove")));
+    });
+
+    document.getElementById("copy-link-btn").addEventListener("click", function () {
+      persist(); // ensure hash is current
+      var url = location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(
+          function () { toast("Link copied — paste it to your friend"); },
+          function () { window.prompt("Copy this link:", url); }
+        );
+      } else {
+        window.prompt("Copy this link:", url);
+      }
+    });
+  }
+
+  // ---- Drag to rate ----
+  function svgFractionFromEvent(svg, evt) {
+    var rect = svg.getBoundingClientRect();
+    var px = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+    var xInView = (px / rect.width) * VIEW_W; // viewBox units
+    return xToFrac(xInView);
+  }
+
+  function applyRating(svg, evt) {
+    if (!editing) { toast("Add yourself first (+ Add person)"); return; }
+    var trait = svg.getAttribute("data-trait");
+    var f = Core.fractionToPercentile(svgFractionFromEvent(svg, evt));
+    state = Core.setRating(state, editing, trait, f);
+    persist();
+    // Update in place so the live SVG node (which holds pointer capture) survives the drag.
+    svg.innerHTML = svgInner(trait);
+    var row = svg.closest(".row");
+    if (row) { var r = row.querySelector(".readout"); if (r) r.innerHTML = readout(trait); }
+  }
+
+  function wireDrag() {
+    var dragging = null;
+    document.getElementById("rows").addEventListener("pointerdown", function (e) {
+      var svg = e.target.closest("svg[data-trait]");
+      if (!svg) return;
+      dragging = svg; svg.setPointerCapture(e.pointerId);
+      applyRating(svg, e);
+    });
+    document.getElementById("rows").addEventListener("pointermove", function (e) {
+      if (dragging) applyRating(dragging, e);
+    });
+    document.getElementById("rows").addEventListener("pointerup", function () { dragging = null; });
+    document.getElementById("rows").addEventListener("pointercancel", function () { dragging = null; });
+  }
+
+  // expose for debugging
   window.__app = { get state() { return state; }, render: render };
 
   // ---- boot ----
   loadState();
   chooseEditing();
   render();
+  wireControls();
+  wireDrag();
+  window.addEventListener("hashchange", function () {
+    var s = location.hash.indexOf("d=") !== -1 ? Core.decodeState(location.hash.split("d=")[1]) : null;
+    if (s) { state = s; chooseEditing(); render(); }
+  });
 })();
