@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where I Stand — trait bell curves</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Where I Stand</h1>
+    <p class="tagline">Place yourself on the curve, then share with a friend.</p>
+    <div class="controls">
+      <div id="legend" class="legend"></div>
+      <div class="control-row">
+        <label class="editing">Editing:
+          <select id="editing-select"></select>
+        </label>
+        <button id="add-person-btn" type="button">+ Add person</button>
+      </div>
+      <form id="add-trait-form" class="control-row">
+        <input id="add-trait-input" type="text" placeholder="Add a trait (e.g. Courage)" autocomplete="off">
+        <button type="submit">Add trait</button>
+      </form>
+      <button id="copy-link-btn" type="button" class="primary">Copy my link</button>
+    </div>
+  </header>
+
+  <main id="rows" class="rows"></main>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
