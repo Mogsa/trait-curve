@@ -61,6 +61,53 @@
     }
   }
 
+  function clone(state) { return JSON.parse(JSON.stringify(state)); }
+  function norm(name) { return String(name == null ? "" : name).trim(); }
+
+  function nextColor(state) {
+    var used = state.people.map(function (p) { return p.color; });
+    for (var i = 0; i < PALETTE.length; i++) {
+      if (used.indexOf(PALETTE[i]) === -1) return PALETTE[i];
+    }
+    return PALETTE[state.people.length % PALETTE.length];
+  }
+
+  function addTrait(state, name) {
+    var n = norm(name);
+    if (!n) return { ok: false, error: "Trait name cannot be empty" };
+    var dup = state.traits.some(function (t) { return t.toLowerCase() === n.toLowerCase(); });
+    if (dup) return { ok: false, error: "That trait already exists" };
+    var s = clone(state);
+    s.traits.push(n);
+    return { ok: true, state: s };
+  }
+
+  function removeTrait(state, name) {
+    var s = clone(state);
+    s.traits = s.traits.filter(function (t) { return t !== name; });
+    s.people.forEach(function (p) { delete p.ratings[name]; });
+    return s;
+  }
+
+  function addPerson(state, name) {
+    var n = norm(name);
+    if (!n) return { ok: false, error: "Name cannot be empty" };
+    var dup = state.people.some(function (p) { return p.name.toLowerCase() === n.toLowerCase(); });
+    if (dup) return { ok: false, error: "That name already exists" };
+    var s = clone(state);
+    s.people.push({ name: n, color: nextColor(s), ratings: {} });
+    return { ok: true, state: s };
+  }
+
+  function setRating(state, person, trait, percentile) {
+    var s = clone(state);
+    var p = s.people.filter(function (x) { return x.name === person; })[0];
+    if (p && s.traits.indexOf(trait) !== -1) {
+      p.ratings[trait] = clampPercentile(percentile);
+    }
+    return s;
+  }
+
   function clamp01(f) { return f < 0 ? 0 : (f > 1 ? 1 : f); }
   function fractionToZ(f) { return -Z_RANGE + clamp01(f) * 2 * Z_RANGE; }
   function zToFraction(z) { return (z + Z_RANGE) / (2 * Z_RANGE); }
@@ -81,6 +128,11 @@
     defaultState: defaultState,
     encodeState: encodeState,
     decodeState: decodeState,
+    nextColor: nextColor,
+    addTrait: addTrait,
+    removeTrait: removeTrait,
+    addPerson: addPerson,
+    setRating: setRating,
   };
 
   if (typeof module !== "undefined" && module.exports) {

@@ -61,3 +61,41 @@ test("decodeState returns null on garbage", () => {
   assert.strictEqual(Core.decodeState("!!!not base64!!!"), null);
   assert.strictEqual(Core.decodeState("YWJj"), null); // valid b64 but not our JSON shape
 });
+
+test("addTrait appends and rejects blanks and case-insensitive duplicates", () => {
+  let s = Core.defaultState();
+  let r = Core.addTrait(s, "Courage");
+  assert.strictEqual(r.ok, true);
+  assert.deepStrictEqual(r.state.traits, ["Self-discipline", "Courage"]);
+  assert.strictEqual(Core.addTrait(r.state, "  courage ").ok, false);
+  assert.strictEqual(Core.addTrait(r.state, "   ").ok, false);
+});
+
+test("removeTrait drops the trait and strips it from people", () => {
+  let s = { v: 1, traits: ["A", "B"], people: [
+    { name: "M", color: "#ef4444", ratings: { "A": 50, "B": 70 } }
+  ]};
+  let s2 = Core.removeTrait(s, "A");
+  assert.deepStrictEqual(s2.traits, ["B"]);
+  assert.deepStrictEqual(s2.people[0].ratings, { "B": 70 });
+});
+
+test("addPerson assigns a distinct color and rejects duplicate names", () => {
+  let s = Core.defaultState();
+  let r1 = Core.addPerson(s, "Morgan");
+  assert.strictEqual(r1.ok, true);
+  assert.strictEqual(r1.state.people[0].color, Core.PALETTE[0]);
+  let r2 = Core.addPerson(r1.state, "Sam");
+  assert.strictEqual(r2.state.people[1].color, Core.PALETTE[1]);
+  assert.strictEqual(Core.addPerson(r2.state, "morgan").ok, false);
+});
+
+test("setRating clamps and stores per person/trait", () => {
+  let s = { v: 1, traits: ["A"], people: [
+    { name: "M", color: "#ef4444", ratings: {} }
+  ]};
+  let s2 = Core.setRating(s, "M", "A", 150);
+  assert.strictEqual(s2.people[0].ratings["A"], Core.clampPercentile(150));
+  let s3 = Core.setRating(s2, "M", "A", 60);
+  assert.strictEqual(s3.people[0].ratings["A"], 60);
+});
