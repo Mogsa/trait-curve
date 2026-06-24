@@ -41,3 +41,23 @@ test("fraction <-> percentile convenience functions agree", () => {
   const f = Core.percentileToFraction(84.13);
   assert.ok(Math.abs(Core.fractionToPercentile(f) - 84.13) < 0.1);
 });
+
+test("defaultState has one starter trait and no people", () => {
+  const s = Core.defaultState();
+  assert.strictEqual(s.v, 1);
+  assert.strictEqual(s.traits.length, 1);
+  assert.deepStrictEqual(s.people, []);
+});
+
+test("encode/decode round-trips, including unicode", () => {
+  const s = { v: 1, traits: ["Cöurage", "自律"], people: [
+    { name: "Mörgan", color: "#ef4444", ratings: { "Cöurage": 84 } }
+  ]};
+  const round = Core.decodeState(Core.encodeState(s));
+  assert.deepStrictEqual(round, s);
+});
+
+test("decodeState returns null on garbage", () => {
+  assert.strictEqual(Core.decodeState("!!!not base64!!!"), null);
+  assert.strictEqual(Core.decodeState("YWJj"), null); // valid b64 but not our JSON shape
+});

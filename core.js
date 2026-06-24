@@ -35,6 +35,32 @@
     return (lo + hi) / 2;
   }
 
+  function defaultState() {
+    return { v: 1, traits: ["Self-discipline"], people: [] };
+  }
+
+  function encodeState(state) {
+    var json = JSON.stringify(state);
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function isValidState(s) {
+    return s && typeof s === "object" &&
+      Array.isArray(s.traits) && Array.isArray(s.people);
+  }
+
+  function decodeState(str) {
+    try {
+      var b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+      var json = decodeURIComponent(escape(atob(b64)));
+      var s = JSON.parse(json);
+      return isValidState(s) ? s : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function clamp01(f) { return f < 0 ? 0 : (f > 1 ? 1 : f); }
   function fractionToZ(f) { return -Z_RANGE + clamp01(f) * 2 * Z_RANGE; }
   function zToFraction(z) { return (z + Z_RANGE) / (2 * Z_RANGE); }
@@ -52,6 +78,9 @@
     zToFraction: zToFraction,
     fractionToPercentile: fractionToPercentile,
     percentileToFraction: percentileToFraction,
+    defaultState: defaultState,
+    encodeState: encodeState,
+    decodeState: decodeState,
   };
 
   if (typeof module !== "undefined" && module.exports) {
