@@ -45,9 +45,18 @@
     return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
+  var HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+
   function isValidState(s) {
-    return s && typeof s === "object" &&
-      Array.isArray(s.traits) && Array.isArray(s.people);
+    if (!s || typeof s !== "object") return false;
+    if (!Array.isArray(s.traits) || !Array.isArray(s.people)) return false;
+    if (!s.traits.every(function (t) { return typeof t === "string"; })) return false;
+    return s.people.every(function (p) {
+      return p && typeof p === "object" &&
+        typeof p.name === "string" &&
+        typeof p.color === "string" && HEX_COLOR.test(p.color) &&
+        p.ratings && typeof p.ratings === "object";
+    });
   }
 
   function decodeState(str) {

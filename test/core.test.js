@@ -99,3 +99,32 @@ test("setRating clamps and stores per person/trait", () => {
   let s3 = Core.setRating(s2, "M", "A", 60);
   assert.strictEqual(s3.people[0].ratings["A"], 60);
 });
+
+test("decodeState rejects a person with a non-hex (injection) color", () => {
+  const evil = { v: 1, traits: ["A"], people: [
+    { name: "M", color: '#fff" onmouseover="alert(1)', ratings: { "A": 50 } }
+  ]};
+  assert.strictEqual(Core.decodeState(Core.encodeState(evil)), null);
+});
+
+test("mutations do not modify their input (immutability)", () => {
+  const s = Core.defaultState();
+  const before = JSON.stringify(s);
+  Core.addTrait(s, "Courage");
+  Core.addPerson(s, "Morgan");
+  assert.strictEqual(JSON.stringify(s), before);
+});
+
+test("setRating is a no-op for an unknown person or trait", () => {
+  const s = { v: 1, traits: ["A"], people: [{ name: "M", color: "#ef4444", ratings: {} }] };
+  assert.deepStrictEqual(Core.setRating(s, "Nobody", "A", 50), s);
+  assert.deepStrictEqual(Core.setRating(s, "M", "Unknown", 50), s);
+});
+
+test("nextColor wraps around once the palette is exhausted", () => {
+  let s = Core.defaultState();
+  for (let i = 0; i < Core.PALETTE.length; i++) {
+    s = Core.addPerson(s, "P" + i).state;
+  }
+  assert.strictEqual(Core.nextColor(s), Core.PALETTE[0]);
+});

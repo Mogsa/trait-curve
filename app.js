@@ -29,11 +29,12 @@
   var state = null;
   var editing = null; // person name currently being edited
 
+  function hashData() {
+    return new URLSearchParams(location.hash.slice(1)).get("d");
+  }
+
   function loadState() {
-    var fromHash = null;
-    if (location.hash.indexOf("d=") !== -1) {
-      fromHash = Core.decodeState(location.hash.split("d=")[1]);
-    }
+    var fromHash = Core.decodeState(hashData());
     if (fromHash) { state = fromHash; return; }
     var stored = null;
     try { stored = Core.decodeState(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
@@ -58,7 +59,7 @@
       var f = Core.percentileToFraction(p.ratings[trait]);
       var z = Core.fractionToZ(f);
       var cx = fracToX(f).toFixed(1), cy = curveY(z).toFixed(1);
-      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + p.color +
+      parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="' + escapeAttr(p.color) +
         '" stroke="#fff" stroke-width="2"></circle>');
     });
     return parts.join("");
@@ -75,7 +76,7 @@
     var parts = state.people.map(function (p) {
       var v = p.ratings[trait];
       var txt = typeof v === "number" ? Math.round(v) + "%" : "—";
-      return '<span style="color:' + p.color + '">' + txt + "</span>";
+      return '<span style="color:' + escapeAttr(p.color) + '">' + txt + "</span>";
     });
     return parts.join(" / ");
   }
@@ -109,7 +110,7 @@
   function renderLegend() {
     var legend = document.getElementById("legend");
     legend.innerHTML = state.people.map(function (p) {
-      return '<span class="chip"><span class="dot" style="background:' + p.color + '"></span>' +
+      return '<span class="chip"><span class="dot" style="background:' + escapeAttr(p.color) + '"></span>' +
         escapeHtml(p.name) + "</span>";
     }).join("");
   }
@@ -236,9 +237,6 @@
     document.getElementById("rows").addEventListener("pointercancel", function () { dragging = null; });
   }
 
-  // expose for debugging
-  window.__app = { get state() { return state; }, render: render };
-
   // ---- boot ----
   loadState();
   chooseEditing();
@@ -246,7 +244,7 @@
   wireControls();
   wireDrag();
   window.addEventListener("hashchange", function () {
-    var s = location.hash.indexOf("d=") !== -1 ? Core.decodeState(location.hash.split("d=")[1]) : null;
+    var s = Core.decodeState(hashData());
     if (s) { state = s; chooseEditing(); render(); }
   });
 })();
